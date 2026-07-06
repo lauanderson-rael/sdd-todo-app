@@ -1,10 +1,11 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
-import { Task } from '@/types';
+import { Task, TaskPriority } from '@/types';
 import TaskColumn from './TaskColumn';
 import TaskForm from './TaskForm';
 import TaskFilters from './TaskFilters';
+import TaskEditModal from './TaskEditModal';
 
 export default function TaskBoard() {
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -15,6 +16,9 @@ export default function TaskBoard() {
   const [filterStatus, setFilterStatus] = useState('');
   const [filterPriority, setFilterPriority] = useState('');
   const [filterDate, setFilterDate] = useState('');
+
+  // Edit modal state
+  const [editingTask, setEditingTask] = useState<Task | null>(null);
 
   const fetchTasks = useCallback(async () => {
     try {
@@ -77,6 +81,45 @@ export default function TaskBoard() {
     }
   };
 
+  const handleEdit = (task: Task) => {
+    setEditingTask(task);
+  };
+
+  const handleSave = async (data: Partial<Task>) => {
+    if (!editingTask) return;
+
+    const res = await fetch('/api/tasks', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: editingTask.id, ...data }),
+    });
+
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.error || 'Falha ao salvar');
+    }
+
+    const updatedTask: Task = await res.json();
+    setTasks(prev => prev.map(t => t.id === updatedTask.id ? updatedTask : t));
+  };
+
+  const handlePriorityChange = async (taskId: number, newPriority: TaskPriority) => {
+    setTasks(prev => prev.map(t => t.id === taskId ? { ...t, priority: newPriority } : t));
+
+    try {
+      const res = await fetch('/api/tasks', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: taskId, priority: newPriority }),
+      });
+      if (!res.ok) {
+        fetchTasks();
+      }
+    } catch {
+      fetchTasks();
+    }
+  };
+
   const handleDelete = async (taskId: number) => {
     if (!confirm('Deseja excluir esta tarefa?')) return;
     
@@ -124,6 +167,8 @@ export default function TaskBoard() {
             tasks={todoTasks} 
             onStatusChange={handleStatusChange} 
             onDelete={handleDelete}
+            onEdit={handleEdit}
+            onPriorityChange={handlePriorityChange}
           />
           <TaskColumn 
             title="Fazendo" 
@@ -131,6 +176,8 @@ export default function TaskBoard() {
             tasks={doingTasks} 
             onStatusChange={handleStatusChange} 
             onDelete={handleDelete}
+            onEdit={handleEdit}
+            onPriorityChange={handlePriorityChange}
           />
           <TaskColumn 
             title="Feito" 
@@ -138,8 +185,18 @@ export default function TaskBoard() {
             tasks={doneTasks} 
             onStatusChange={handleStatusChange} 
             onDelete={handleDelete}
+            onEdit={handleEdit}
+            onPriorityChange={handlePriorityChange}
           />
         </div>
+      )}
+
+      {editingTask && (
+        <TaskEditModal
+          task={editingTask}
+          onSave={handleSave}
+          onClose={() => setEditingTask(null)}
+        />
       )}
     </div>
   );

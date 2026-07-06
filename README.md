@@ -1,36 +1,60 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SDD Todo App 
 
-## Getting Started
+Gerenciador de tarefas construído com Next.js + TypeScript + SQLite.
 
-First, run the development server:
+> Projeto desenvolvido seguindo a metodologia **SDD (Specify-Driven Development)** com o [Spec-kit](https://github.com/github/spec-kit) — cada funcionalidade é especificada, planejada e implementada a partir de documentos formais em `specs/`.
+
+![Status](https://img.shields.io/badge/status-em%20desenvolvimento-blue?style=flat-square)
+## Funcionalidades
+
+### Feature 001 — Daily Task Manager
+- Criar tarefas com título, descrição, prioridade e data de vencimento
+- Organizar tarefas por status (A Fazer / Fazendo / Feito) em colunas Kanban
+- Alterar status via botões ou drag-and-drop
+- Filtrar tarefas por status, prioridade e data
+- Excluir tarefas
+
+### Feature 002 — Opções de Atualizar Tarefas
+- Editar dados completos via modal (título, descrição, prioridade, data de vencimento)
+- Alteração rápida de prioridade inline no card (select)
+- Validação de título obrigatório no cliente e servidor
+- Atualização otimista da interface sem reload
+
+## Stack
+
+- **Framework**: Next.js 16 (App Router)
+- **Linguagem**: TypeScript
+- **Banco de Dados**: SQLite (better-sqlite3)
+- **Estilização**: CSS custom properties (suporte a dark mode)
+
+## Como usar
 
 ```bash
+# Instalar dependências
+npm install
+
+# Iniciar servidor de desenvolvimento
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Acesse `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Estrutura do Projeto
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+src/
+├── app/
+│   ├── api/tasks/route.ts    # API REST (GET, POST, PATCH, DELETE)
+│   └── globals.css           # Estilos globais
+├── components/
+│   ├── TaskBoard.tsx         # Container principal com estado e handlers
+│   ├── TaskCard.tsx          # Card de tarefa com botões e select de prioridade
+│   ├── TaskColumn.tsx        # Coluna Kanban
+│   ├── TaskEditModal.tsx     # Modal de edição de tarefa
+│   ├── TaskFilters.tsx       # Filtros por status, prioridade e data
+│   └── TaskForm.tsx          # Formulário de criação de tarefa
+├── lib/
+│   └── db.ts                # Conexão SQLite
+└── types/
+    └── index.ts             # Tipos Task, UpdateTaskPayload
+```

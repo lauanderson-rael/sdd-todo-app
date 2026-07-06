@@ -59,18 +59,41 @@ export async function POST(request: Request) {
   }
 }
 
-// PATCH update task status
+// PATCH update task (supports title, description, priority, due_date, status)
 export async function PATCH(request: Request) {
   try {
     const body = await request.json();
-    const { id, status } = body;
+    const { id, title, description, priority, due_date, status } = body;
 
-    if (!id || !status) {
-      return NextResponse.json({ error: 'Missing id or status' }, { status: 400 });
+    if (!id) {
+      return NextResponse.json({ error: 'Missing id' }, { status: 400 });
     }
 
-    const stmt = db.prepare('UPDATE tasks SET status = ? WHERE id = ?');
-    stmt.run(status, id);
+    if (title !== undefined && title.trim() === '') {
+      return NextResponse.json({ error: 'Title cannot be empty' }, { status: 400 });
+    }
+
+    const existing = db.prepare('SELECT * FROM tasks WHERE id = ?').get(id);
+    if (!existing) {
+      return NextResponse.json({ error: 'Task not found' }, { status: 404 });
+    }
+
+    const fields: string[] = [];
+    const values: (string | null)[] = [];
+
+    if (title !== undefined) { fields.push('title = ?'); values.push(title.trim()); }
+    if (description !== undefined) { fields.push('description = ?'); values.push(description); }
+    if (priority !== undefined) { fields.push('priority = ?'); values.push(priority); }
+    if (due_date !== undefined) { fields.push('due_date = ?'); values.push(due_date); }
+    if (status !== undefined) { fields.push('status = ?'); values.push(status); }
+
+    if (fields.length === 0) {
+      return NextResponse.json({ error: 'No fields to update' }, { status: 400 });
+    }
+
+    values.push(id);
+    const stmt = db.prepare(`UPDATE tasks SET ${fields.join(', ')} WHERE id = ?`);
+    stmt.run(...values);
 
     const updatedTask = db.prepare('SELECT * FROM tasks WHERE id = ?').get(id) as Task;
     return NextResponse.json(updatedTask);

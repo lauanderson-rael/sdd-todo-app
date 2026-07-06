@@ -10,3 +10,12 @@ export interface Task {
   status: TaskStatus;
   created_at: string;
 }
+
+export interface UpdateTaskPayload {
+  id: number;
+  title?: string;
+  description?: string | null;
+  due_date?: string | null;
+  priority?: TaskPriority;
+  status?: TaskStatus;
+}

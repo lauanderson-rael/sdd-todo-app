@@ -50,6 +50,7 @@ export default function TaskForm({ onAdd }: TaskFormProps) {
         />
       </div>
       <div>
+        <label className="field-label">Data de Vencimento</label>
         <input 
           type="date" 
           className="input" 
@@ -58,6 +59,7 @@ export default function TaskForm({ onAdd }: TaskFormProps) {
         />
       </div>
       <div>
+        <label className="field-label">Prioridade</label>
         <select className="select" value={priority} onChange={e => setPriority(e.target.value as TaskPriority)}>
           <option value="LOW">Baixa</option>
           <option value="MEDIUM">Média</option>
